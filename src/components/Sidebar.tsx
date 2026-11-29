@@ -11,13 +11,12 @@ import {
   Music,
   Newspaper,
   Radio,
-  Settings2,
   ThumbsUp,
   Trash2,
 } from 'lucide-react';
 import { formatBytes, type CacheSummary } from '../lib/tauri-api';
 
-export type NavTab = 'discover' | 'history' | 'watchLater' | 'liked' | 'cached' | 'settings';
+export type NavTab = 'discover' | 'history' | 'watchLater' | 'liked' | 'cached';
 
 export interface FeedCategory {
   id: string;
@@ -44,7 +43,6 @@ interface SidebarProps {
   onSelectCategory: (cat: FeedCategory) => void;
   cacheSummary: CacheSummary | null;
   onClearCache: () => Promise<void>;
-  className?: string;
 }
 
 const CATEGORY_ICONS: Record<string, typeof Home> = {
@@ -66,7 +64,6 @@ export function Sidebar({
   onSelectCategory,
   cacheSummary,
   onClearCache,
-  className,
 }: SidebarProps) {
   const [confirmClear, setConfirmClear] = useState(false);
   const [clearing, setClearing] = useState(false);
@@ -91,9 +88,7 @@ export function Sidebar({
   };
 
   return (
-    <aside
-      className={`flex w-60 shrink-0 flex-col justify-between border-r border-white/[0.08] bg-[#0f0f0f] p-3 ${className ?? ''}`}
-    >
+    <aside className="flex w-60 shrink-0 flex-col justify-between border-r border-white/[0.08] bg-[#0f0f0f] p-3">
       <div className="space-y-4">
         <div className="flex items-center gap-2.5 px-2 py-1">
           <svg
@@ -218,23 +213,6 @@ export function Sidebar({
             </span>
             <span className="tabular-nums rounded-full bg-[#272727] px-2 py-0.5 font-mono text-[11px] text-[#f1f1f1]">
               {cacheSummary?.fileCount ?? 0}
-            </span>
-          </button>
-        <button
-            type="button"
-            onClick={() => onSelectTab('settings')}
-            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors ${
-              activeTab === 'settings'
-                ? 'bg-[#272727] font-medium text-white'
-                : 'text-[#f1f1f1] hover:bg-[#272727]/60'
-            }`}
-          >
-            <span className="flex items-center gap-4">
-              <Settings2 className="h-5 w-5 text-amber-400" />
-              <span>Pengaturan</span>
-            </span>
-            <span className="tabular-nums rounded-full bg-[#272727] px-2 py-0.5 font-mono text-[11px] text-[#aaaaaa]">
-              -
             </span>
           </button>
         </nav>
