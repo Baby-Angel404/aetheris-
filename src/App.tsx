@@ -8,13 +8,10 @@ import {
   Play,
   Radio,
   Search,
-  Settings2,
   Trash2,
 } from 'lucide-react';
 import { Player } from './components/Player';
 import { Sidebar, SIDEBAR_CATEGORIES, type FeedCategory, type NavTab } from './components/Sidebar';
-import { BottomNav } from './components/BottomNav';
-import { Settings } from './components/Settings';
 import { VideoCard, VideoCardSkeleton } from './components/VideoCard';
 import {
   cacheVideo,
@@ -100,13 +97,6 @@ export function App() {
   const [hasMore, setHasMore] = useState(true);
   const [feedOffset, setFeedOffset] = useState(0);
   const [fallbackIdx, setFallbackIdx] = useState(0);
-  const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' && window.innerWidth <= 640);
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const handleResize = () => setIsMobile(window.innerWidth <= 640);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   const [deps, setDeps] = useState<DependencyStatus | null>(null);
   const [cacheSummary, setCacheSummary] = useState<CacheSummary | null>(null);
@@ -401,13 +391,10 @@ export function App() {
         }}
         cacheSummary={cacheSummary}
         onClearCache={handleClearCache}
-        className={isMobile ? 'hidden' : ''}
       />
 
-      <div className={`flex min-w-0 flex-1 flex-col ${isMobile ? 'pb-24' : ''}`}>
-        <header
-          className="border-b border-white/[0.08] bg-[#0f0f0f] px-4 py-2 md:px-6 md:py-3"
-        >
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="border-b border-white/[0.08] bg-[#0f0f0f] px-6 py-3">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -449,16 +436,6 @@ export function App() {
                 </>
               )}
             </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('settings')}
-              aria-label="Pengaturan"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#303030] bg-[#222222] px-3 py-2 text-sm font-medium text-[#f1f1f1] transition-colors hover:bg-[#303030]"
-            >
-              <Settings2 className="h-4 w-4" />
-              Pengaturan
-            </button>
           </form>
 
           {activeTab === 'discover' && (
@@ -487,10 +464,7 @@ export function App() {
           )}
         </header>
 
-        <main
-          ref={mainRef}
-          className="scroller flex-1 space-y-6 overflow-y-auto p-4 pb-[calc(env(safe-area-inset-bottom,0.5rem)+4rem)] md:p-6"
-        >
+        <main ref={mainRef} className="scroller flex-1 space-y-6 overflow-y-auto p-6">
           {!tauriReady && (
             <div className="flex items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-950/30 p-4 text-sm text-amber-200">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
@@ -647,7 +621,7 @@ export function App() {
               )}
 
               {isSearching ? (
-                <div className="grid grid-cols-1 gap-x-2 gap-y-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
+                <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {Array.from({ length: 8 }).map((_, i) => (
                     <VideoCardSkeleton key={i} />
                   ))}
@@ -668,7 +642,7 @@ export function App() {
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-1 gap-x-2 gap-y-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
+                  <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {videos.map((video) => (
                       <VideoCard
                         key={video.id}
@@ -687,7 +661,7 @@ export function App() {
                   </div>
 
                   {isLoadingMore && (
-                    <div className="grid grid-cols-1 gap-x-2 gap-y-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                       {Array.from({ length: 4 }).map((_, i) => (
                         <VideoCardSkeleton key={`more-${i}`} />
                       ))}
@@ -757,7 +731,7 @@ export function App() {
                         </p>
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 gap-x-2 gap-y-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
+                      <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {list.map((video) => (
                           <VideoCard
                             key={video.id}
@@ -779,13 +753,6 @@ export function App() {
                 );
               })()}
             </section>
-          ) : activeTab === 'settings' ? (
-            <Settings
-              autoplay={autoplayNext}
-              onToggleAutoplay={setAutoplayNext}
-              cacheSummary={cacheSummary}
-              onClearCache={handleClearCache}
-            />
           ) : (
             <section aria-label="Cached videos library" className="space-y-4">
               <div className="flex items-center justify-between">
@@ -865,8 +832,6 @@ export function App() {
             </section>
           )}
         </main>
-
-        {isMobile && <BottomNav activeTab={activeTab} onSelectTab={setActiveTab} />}
       </div>
     </div>
   );
